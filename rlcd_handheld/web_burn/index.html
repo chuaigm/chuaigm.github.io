@@ -103,9 +103,12 @@
     <div class="row">
       <button id="flashBtn" class="primary" disabled>连接并烧录</button>
     </div>
-    <p class="notice">注意！烧录成功后，第一次开机必须插typec线再按电源键开机！</p>
     <div id="pbar"><div id="pfill"></div></div>
     <p id="status"></p>
+    <div id="afterFlashTips" style="display:none">
+      <p class="notice">如果是下载模式烧录，烧录成功后，先长按power键关机，再轻点power键开机</p>
+      <p class="notice">注意！烧录成功后，第一次开机必须插typec线再按power键开机！</p>
+    </div>
     <div class="hint" id="hint" style="display:none"></div>
   </div>
 
@@ -151,6 +154,8 @@ function showHint(msg) {
   $('hint').style.display = 'block';
   $('hint').textContent = msg;
 }
+function showAfterFlashTips() { $('afterFlashTips').style.display = 'block'; }
+function hideAfterFlashTips() { $('afterFlashTips').style.display = 'none'; }
 function setProgress(pct) {
   $('pbar').style.display = 'block';
   $('pfill').style.width = pct + '%';
@@ -456,7 +461,8 @@ async function connectAndFlash() {
   if (writtenBytes < 1048576) throw new Error('写入异常，现有固件可能未被破坏，请重试');
   hideProgress();
 
-  setStatus('烧录完成，正在重启设备…');
+  setStatus('烧录完成，请重启设备…');
+  showAfterFlashTips();
   try {
     await transport.setRTS(true); await sleep(100);
     await transport.setRTS(false); await sleep(1000);
@@ -481,6 +487,7 @@ $('flashBtn').addEventListener('click', async () => {
   refreshButtons();
   $('flashBtn').classList.add('busy');
   $('hint').style.display = 'none';
+  hideAfterFlashTips();
   startKeepAlive();
   try {
     await resolveFirmwareData();
@@ -489,6 +496,7 @@ $('flashBtn').addEventListener('click', async () => {
   } catch (err) {
     console.error(err);
     hideProgress();
+    hideAfterFlashTips();
     const msg = err.message || String(err);
     let tip = '';
     if (msg.includes('already open')) tip = '（端口被占用：请关闭其它打开本页的标签页后刷新）';
