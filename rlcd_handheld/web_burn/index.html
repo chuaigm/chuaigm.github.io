@@ -55,6 +55,10 @@
   .hint { font-size: 14px; color: var(--muted); background: #fffbeb; border: 1px solid #fde68a;
           border-radius: 8px; padding: 10px 12px; margin-top: 12px; }
   .notice { font-size: 15px; font-weight: 700; color: var(--warn); margin-top: 10px; }
+  .boot-tip { font-size: 16px; font-weight: 700; color: #b45309; background: #fffbeb;
+              border: 1px solid #fcd34d; border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; }
+  .encourage { font-size: 24px; font-weight: 700; color: var(--accent-dark);
+               text-align: center; margin-top: 18px; }
   .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
   .gallery figure { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
   .gallery img { width: 100%; height: auto; object-fit: contain; display: block; cursor: zoom-in; background: #fff; }
@@ -94,6 +98,7 @@
 
   <div class="card">
     <h2><span class="num">2.</span>烧录到设备</h2>
+    <div class="boot-tip">开发板关机状态下按住boot键在点击一下power键，进入固件下载模式</div>
     <div class="steps">请用 USB 线连接设备，点击后在弹出的窗口中选择串口</div>
     <div class="row">
       <button id="flashBtn" class="primary" disabled>连接并烧录</button>
@@ -106,6 +111,7 @@
 
   <div class="card">
     <div class="gallery" id="gallery"><p class="meta">正在加载图片…</p></div>
+    <p class="encourage">您的鼓励是我前进的动力！</p>
   </div>
 </div>
 
@@ -165,8 +171,7 @@ function markCached(entry, url, data) {
   fwData = data ? new Uint8Array(data) : null;
   source = 'server';
   $('fwMeta').innerHTML = '已缓存：<b>' + entry.name + '</b> · ' + fmtSize(entry.size) +
-    ' <span class="badge cached">浏览器缓存已就绪</span>' +
-    (entry.sha256 ? '<br>SHA-256: ' + entry.sha256.slice(0, 16) + '…' : '');
+    ' <span class="badge cached">浏览器缓存已就绪</span>';
   refreshButtons();
   setStatus('镜像已存入浏览器缓存，可以点击「连接并烧录」', 'ok');
 }
@@ -246,8 +251,9 @@ async function downloadSelected() {
     setStatus('正在下载镜像到浏览器缓存…');
     const res = await fetch(url, { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    /* content-length 在 file:// 下可能缺失，回退到 manifest 里的 size */
-    const declared = Number(res.headers.get('content-length')) || entry.size || 0;
+    /* 用 manifest 里的真实文件大小作总量：服务器开启 gzip/br 时 content-length
+       是压缩后的字节数，浏览器解压后读到的字节数会远大于它，分母会错（16MB/2MB） */
+    const declared = Math.max(entry.size || 0, Number(res.headers.get('content-length')) || 0);
     let buf;
     if (res.body && declared > 0) {
       const reader = res.body.getReader();
@@ -269,12 +275,16 @@ async function downloadSelected() {
       let off = 0;
       for (const c of chunks) { all.set(c, off); off += c.length; }
       buf = all.buffer;
+      const sec = (performance.now() - start) / 1000;
+      const speed = sec > 0 ? received / sec / 1024 : 0;
+      $('dlFill').style.width = '100%';
+      $('dlInfo').textContent = '100% · ' + fmtSize(received) + ' · 平均 ' + Math.round(speed) + ' KB/s';
     } else {
       buf = await res.arrayBuffer();
       const sec = (performance.now() - start) / 1000;
       const speed = sec > 0 ? buf.byteLength / sec / 1024 : 0;
       $('dlFill').style.width = '100%';
-      $('dlInfo').textContent = '100.0% · ' + Math.round(speed) + ' KB/s · ' + fmtSize(buf.byteLength);
+      $('dlInfo').textContent = '100% · ' + fmtSize(buf.byteLength) + ' · 平均 ' + Math.round(speed) + ' KB/s';
     }
     if (entry.sha256 && crypto.subtle) {
       const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', buf));
