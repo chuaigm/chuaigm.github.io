@@ -1,15 +1,15 @@
 {
-    "generatedAt": "2026-11-29 10:36:53",
-    "firmware": [
-        {
-            "name": "MMOS release 20261129_183635 公测版",
-            "file": "firmware/MMOS_release_20261129_183635_公测版.bin",
-            "size": 16777216,
-            "sha256": "1afea941464145d7cb71827a61ab768c01c9199b2bc2daf008ce8d1cfd52e977",
-            "chip": "esp32s3",
-            "offset": 0,
-            "flashSize": "16MB",
-            "buildTime": "2026-11-29 18:36:36"
-        }
-    ]
+    "generatedAt":  "2026-12-06 10:36:39",
+    "firmware":  [
+                     {
+                         "name":  "MMOS release 20261206_103359_公测版",
+                         "file":  "firmware/MMOS_release_20261206_103359_公测版.bin",
+                         "size":  16777216,
+                         "sha256":  "72377db9217716ba0950881855dfb20be8ffa3698a97da39dacbf06f2ce5272a",
+                         "chip":  "esp32s3",
+                         "offset":  0,
+                         "flashSize":  "16MB",
+                         "buildTime":  "2026-12-06 10:34:00"
+                     }
+                 ]
 }
