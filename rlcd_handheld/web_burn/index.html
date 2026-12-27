@@ -57,6 +57,14 @@
   .notice { font-size: 15px; font-weight: 700; color: var(--warn); margin-top: 10px; }
   .boot-tip { font-size: 16px; font-weight: 700; color: #b45309; background: #fffbeb;
               border: 1px solid #fcd34d; border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; }
+  .boot-tip.alt { color: var(--accent-dark); background: var(--chip); border-color: #bfdbfe; }
+  .credits { font-size: 16px; color: #334155; }
+  .credits .lead { font-weight: 700; margin-bottom: 8px; }
+  .credits ul { list-style: none; padding-left: 0; }
+  .credits li { margin: 6px 0; word-break: break-all; }
+  .credits a { color: var(--accent); text-decoration: none; }
+  .credits a:hover { text-decoration: underline; }
+  .secret { font-size: 22px; font-weight: 700; color: var(--warn); text-align: center; }
   .encourage { font-size: 24px; font-weight: 700; color: var(--accent-dark);
                text-align: center; margin-top: 18px; }
   .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
@@ -99,6 +107,7 @@
   <div class="card">
     <h2><span class="num">2.</span>烧录到设备</h2>
     <div class="boot-tip">开发板关机状态下按住boot键在点击一下power键，进入固件下载模式</div>
+    <div class="boot-tip alt">或者旧版固件开机状态也可以直接烧录</div>
     <div class="steps">请用 USB 线连接设备，点击后在弹出的窗口中选择串口</div>
     <div class="row">
       <button id="flashBtn" class="primary" disabled>连接并烧录</button>
@@ -115,6 +124,22 @@
   <div class="card">
     <div class="gallery" id="gallery"><p class="meta">正在加载图片…</p></div>
     <p class="encourage">您的鼓励是我前进的动力！</p>
+  </div>
+
+  <div class="card credits">
+    <h2><span class="num">3.</span>关于本固件</h2>
+    <p class="lead">此固件由 chuai 利用AI工具开发，AI参考的github上的项目可能有：</p>
+    <ul>
+      <li><a href="https://github.com/xuyuejia/rlcd_gb" target="_blank" rel="noopener">https://github.com/xuyuejia/rlcd_gb</a></li>
+      <li><a href="https://github.com/tigerxu255-lgtm/esp32-s3-rlcd-gb-emulator" target="_blank" rel="noopener">https://github.com/tigerxu255-lgtm/esp32-s3-rlcd-gb-emulator</a></li>
+      <li><a href="https://github.com/LinIT-L/ESP32-S3-RLCD-BBK" target="_blank" rel="noopener">https://github.com/LinIT-L/ESP32-S3-RLCD-BBK</a></li>
+      <li><a href="https://github.com/jinjiang777/RLCD-PLAY-GAME" target="_blank" rel="noopener">https://github.com/jinjiang777/RLCD-PLAY-GAME</a></li>
+      <li><a href="https://github.com/aimlessjohn-hub/rlcd-gameboy" target="_blank" rel="noopener">https://github.com/aimlessjohn-hub/rlcd-gameboy</a></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <p class="secret">本固件存在隐藏内容，等待你的发现</p>
   </div>
 </div>
 
